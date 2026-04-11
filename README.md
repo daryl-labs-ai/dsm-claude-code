@@ -117,17 +117,26 @@ export DSM_V0_DISABLED=1
 
 The suite in `tests/stress.py` runs 18 scenarios end-to-end, including simulated Claude Code sessions through the actual hook scripts, real-world transcript parsing, failure injection, and concurrency checks.
 
-| # | Scenario | Result |
-|---|---|---|
-| 1–10 | Ten simulated sessions: simple, multi-tool, 15-tool bursts, 50 KB prompts, unicode/emoji/newlines, tool errors, empty payloads, nested structures, 50-tool rapid bursts, two-turn sessions | 10/10 |
-| 11 | `transcript_ingestion` — 20 assistant entries with `thinking` + `text` + `tool_use`; two ingestion passes; zero thinking leak verified | PASS |
-| 12 | `malformed_transcript` — broken JSON, missing fields, wrong types, duplicate uuids | PASS, no crash |
-| 13 | `kill_during_write` — `SIGKILL` on a subprocess mid-append loop | PASS, 2000+ clean events, zero torn lines |
-| 14 | `hook_resilience` — empty stdin / malformed JSON / garbage payload | PASS, all hooks exit 0 |
-| 15 | `concurrency_no_torn_writes` — 8 processes × 100 writes, same session | PASS, zero torn lines, forks correctly surfaced |
-| 16 | `kill_switch` — `DSM_V0_DISABLED=1` through all four hooks | PASS, no files created |
-| 17 | `long_chain_10k` — 10,000 sequential events | PASS, chain valid, ~10k events/s on commodity hardware |
-| 18 | `tamper_detection` — mutate one byte of a recorded event | PASS, `hash_mismatch` reported at exact line |
+| #  | Scenario                     | What it covers                                        | Result |
+|----|------------------------------|-------------------------------------------------------|--------|
+| 1  | `session_0`                  | Single prompt, no tool                                | PASS   |
+| 2  | `session_1`                  | Prompt + two tool calls with results                  | PASS   |
+| 3  | `session_2`                  | 15 rapid tool calls in one turn                       | PASS   |
+| 4  | `session_3`                  | 50 KB user prompt payload                             | PASS   |
+| 5  | `session_4`                  | Emoji, CJK, quotes, backslashes, newlines, tabs       | PASS   |
+| 6  | `session_5`                  | `PostToolUse` with `error` field                      | PASS   |
+| 7  | `session_6`                  | Every hook called with empty JSON                     | PASS   |
+| 8  | `session_7`                  | Deeply nested tool input / output                     | PASS   |
+| 9  | `session_8`                  | 50 serial tool calls in one session                   | PASS   |
+| 10 | `session_9`                  | Two user turns in the same session                    | PASS   |
+| 11 | `transcript_ingestion`       | 20 assistant entries with thinking + text + tool_use  | PASS — zero thinking leak verified |
+| 12 | `malformed_transcript`       | Broken JSON, missing fields, wrong types, dup uuids   | PASS — no crash |
+| 13 | `kill_during_write`          | `SIGKILL` on a subprocess mid-append loop             | PASS — 2000+ clean events, zero torn lines |
+| 14 | `hook_resilience`            | Empty stdin / malformed JSON / garbage payload        | PASS — all hooks exit 0 |
+| 15 | `concurrency_no_torn_writes` | 8 processes × 100 writes, same session                | PASS — zero torn lines, forks correctly surfaced |
+| 16 | `kill_switch`                | `DSM_V0_DISABLED=1` through all four hooks            | PASS — no files created |
+| 17 | `long_chain_10k`             | 10,000 sequential events                              | PASS — chain valid, ~10k events/s |
+| 18 | `tamper_detection`           | Mutate one byte of a recorded event                   | PASS — `hash_mismatch` at exact line |
 
 **3 consecutive full runs: 18/18, 18/18, 18/18.**
 
@@ -178,4 +187,4 @@ dsm-claude-code/
 
 ## License
 
-Not set yet. If you open an issue asking, I'll add one.
+MIT — see [LICENSE](LICENSE).
