@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dsm-claude-code"
+version = "0.1.0"
+description = "Hook-native, append-only, hash-chained audit trail for Claude Code runs."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [{ name = "Daryl Labs" }]
+keywords = ["claude-code", "audit", "hash-chain", "hooks", "observability"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []
+
+[project.scripts]
+dsm-claude-code = "dsm_cli.main:main"
+
+[project.urls]
+Homepage = "https://github.com/daryl-labs-ai/dsm-claude-code"
+Repository = "https://github.com/daryl-labs-ai/dsm-claude-code"
+
+# We ship three top-level packages:
+#   - dsm_v0       : the kernel (untouched)
+#   - claude_hooks : the hook scripts (untouched, shipped as namespace pkg
+#                    so `init` can copy them into a user project)
+#   - dsm_cli      : the new CLI added by this branch
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["dsm_v0*", "dsm_cli*", "claude_hooks*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"claude_hooks" = ["*.py"]
